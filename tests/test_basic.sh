@@ -15,6 +15,7 @@ ok "1 files created" '[ -f STATUS.md ] && [ -f .where-were-we/decisions.md ] && 
 ok "1 nothing shows in git status" '[ -z "$(git status --porcelain)" ]'
 ok "1 link block appended, user text kept" 'head -1 CLAUDE.local.md | grep -q "My notes" && grep -q "where-were-we:start" CLAUDE.local.md'
 ok "1 init again changes nothing" '$PY init --link | grep -q "already" && [ $(grep -c "where-were-we:start" CLAUDE.local.md) = 1 ] && [ $(grep -c "^# where-were-we" .git/info/exclude) = 1 ]'
+ok "1 template has Open between Blocked and Decisions" '[ "$(grep "^## " STATUS.md | tr "\n" " ")" = "## Goal ## Now ## Next ## Blocked ## Open ## Decisions " ]'
 ok "1 commands before init refuse" 'mkdir $T/q && cd $T/q && ! $PY claim x >/dev/null && [ ! -e STATUS.md ]'
 
 # 2 claim / done

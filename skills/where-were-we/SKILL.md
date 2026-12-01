@@ -1,6 +1,6 @@
 ---
 name: where-were-we
-description: Keeps a tiny, always-current STATUS.md in a code project, kept local or committed to Git, so the next session or person picks up where work stopped. Plain markdown, no server or database. Use when the user asks to set it up or resumes work ("where were we", "어디까지 했지", "이어서 하자", "어제 하던 거"); in a project that has STATUS.md, also when they finish a task, make a design decision, get blocked or wrap up. Not for general questions or chat.
+description: Keeps a tiny, always-current STATUS.md in a code project, kept local or committed to Git, so the next session or person picks up where work stopped. Plain markdown, no server or database. Use when the user asks to set it up or resumes work ("where were we", "어디까지 했지", "이어서 하자", "어제 하던 거"); in a project that has STATUS.md, also when they finish a task, make a design decision, leave a question open, get blocked or wrap up. Not for general questions or chat.
 ---
 
 # where-were-we
@@ -23,7 +23,7 @@ Run `python3 "${CLAUDE_SKILL_DIR}/scripts/status.py" <command>` (this skill's fo
 | The user makes or confirms a decision | `decide "Use X, not Y — because Z"` |
 | Before you stop | `check` |
 
-Edit Goal, Next and Blocked by hand. Change Now only through `claim` and `done`; to drop unfinished work, move its line back to Next by hand.
+Edit Goal, Next, Blocked and Open by hand. Change Now only through `claim` and `done`; to drop unfinished work, move its line back to Next by hand.
 
 ## Setting up
 
@@ -47,6 +47,7 @@ Keep the file true as you go; sessions end without warning. Several windows and 
 
 - **Decisions:** record only what the user decided or confirmed. If you are inferring one, ask first. When it reverses or narrows an older decision, grep `.where-were-we/decisions.md` and name it in the new one (`decide "Use X, not Y — Z; replaces D-007"`). On the same subject, the higher number wins.
 - **Blocked:** start the line with who must act, `[user]`, `[external]` or `[agent]`; delete it once resolved.
+- **Open:** questions still being weighed, one per line: the options and which way it leans (`- Cache: Redis vs in-memory — leaning Redis if instances grow`). Add one when the user is undecided or you raise a choice they have not settled; never record it as a decision. Once settled, `decide` it and delete the line; if work cannot go on until the user chooses, move it to Blocked as `[user]`.
 - **Mid-task, especially debugging:** keep the item in Now and add what you ruled out (`- [ ] Webhook 500 — not cache or lock; suspect handlers.py`), so the next session does not retry it.
 - **Wrap-up:** `done` for finished work; unfinished work stays in Now with that note. Then `check`.
 
@@ -70,8 +71,11 @@ _updated: 2026-11-04_
 ## Blocked
 - [user] Add a payment card to the Fly.io account
 
+## Open
+- Cache: Redis vs in-memory — leaning Redis if instances grow
+
 ## Decisions
-- D-012: Redis cache, not in-memory — several instances planned
+- D-012: Postgres, not SQLite — concurrent writers
 - (+9 older: .where-were-we/decisions.md)
 ```
 

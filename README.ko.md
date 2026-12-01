@@ -4,25 +4,26 @@
 
 **코딩 에이전트는 세션이 끝나면 모든 걸 잊습니다. where-were-we는 다음 세션이 처음부터 다시 시작하지 않게 합니다.**
 
-![version](https://img.shields.io/badge/version-1.0.0-blue)
+![version](https://img.shields.io/badge/version-1.1.0-blue)
 ![python](https://img.shields.io/badge/python-3.9%2B-3776AB)
 ![dependencies](https://img.shields.io/badge/dependencies-none-brightgreen)
 ![Claude Code](https://img.shields.io/badge/Claude_Code-plugin-D97757)
 ![license](https://img.shields.io/badge/license-MIT-green)
 
-작업이 *지금* 어디까지 왔는지 적은 짧은 `STATUS.md` 하나(최대 50줄)입니다. 진행 중인 일, 이미 확인하고 아니었던 것, 막힌 것, 정한 것이 들어갑니다. 새 세션은 이 파일부터 읽습니다.
+작업이 *지금* 어디까지 왔는지 적은 짧은 `STATUS.md` 하나(최대 50줄)입니다. 진행 중인 일, 이미 확인하고 아니었던 것, 막힌 것, 고민 중인 것, 정한 것이 들어갑니다. 새 세션은 이 파일부터 읽습니다.
 
 ```
 나:       어디까지 했지?
 
-에이전트:  어제 토스 결제 콜백을 연결하던 중이었어요.
-          - 결제창은 정상이고, 승인 콜백에서 401이 나요.
-          - 시크릿 키 인코딩은 이미 확인했고 문제가 아니었어요.
+에이전트:  어제 결제 기능을 붙이던 중이었어요.
+          - 결제창은 정상이고, 결제 완료 웹훅에서 401이 나요.
+          - 서명 키 인코딩은 이미 확인했고 문제가 아니었어요.
           - 테스트 키가 만료된 것 같아서 재발급을 부탁드렸었어요.
+          - 정기결제를 카드 자동결제로 할지 계좌이체로 할지는 아직 고민 중이었고요.
           새 키 받으셨어요?
 ```
 
-에이전트는 어제를 전혀 기억하지 못합니다. `STATUS.md`의 세 줄을 읽었을 뿐입니다. 그래서 어제 한 디버깅을 반복하지 않고, 이미 정한 걸 다시 뒤집지 않고, 기다리던 일부터 물어봅니다.
+에이전트는 어제를 전혀 기억하지 못합니다. `STATUS.md`의 몇 줄을 읽었을 뿐입니다. 그래서 어제 한 디버깅을 반복하지 않고, 이미 정한 걸 다시 뒤집지 않고, 기다리던 일부터 물어봅니다.
 
 ---
 
@@ -84,6 +85,9 @@ _updated: 2026-11-04_
 ## Blocked
 - [user] Fly.io 계정에 결제 카드 등록
 
+## Open
+- 비밀번호 로그인도 둘지 — OAuth만으로 충분할 듯, 사용자 문의 보고 결정
+
 ## Decisions
 - D-002: Postgres, not SQLite — 동시 쓰기 필요
 - D-003: 서버 세션, not JWT — 즉시 로그아웃 필요
@@ -101,6 +105,7 @@ _updated: 2026-11-04_
 | **Now** | 진행 중인 작업과 이미 확인하고 아니었던 것 | `claim` / `done` |
 | **Next** | 다음에 할 일 | 직접 편집, `claim`이 여기서 꺼냄 |
 | **Blocked** | 누군가를 기다리는 일: `[user]`, `[external]`, `[agent]` | 직접 편집 |
+| **Open** | 아직 고민 중인 것: 선택지와 기울어진 쪽 | 직접 편집, 정해지면 `decide` 후 삭제 |
 | **Decisions** | 최근 결정 5개 | `decide` |
 
 ---
@@ -116,6 +121,7 @@ _updated: 2026-11-04_
 | "그거 끝났어" | `done` → 항목을 로그로 옮김 |
 | "SQLite 말고 Postgres로 가자" | `decide "Postgres, not SQLite — 동시 쓰기 필요"` |
 | "다시 SQLite로 바꾸자" | `decide "SQLite, not Postgres — 혼자 씀; replaces D-002"` |
+| "결제 방식은 아직 고민 중이야" | Open에 한 줄 추가 |
 
 디버깅 중에는 에이전트가 이미 확인한 것을 Now 줄에 덧붙입니다. 세션이 갑자기 끊겨도 같은 한 시간을 두 번 쓰지 않습니다.
 
@@ -186,7 +192,7 @@ python3 skills/where-were-we/scripts/status.py <명령>
 | `decide "X로, not Y — 이유 Z"` | 결정 기록; `STATUS.md`에는 최근 5개만 표시 |
 | `check` | 50줄 이하이고 섹션이 다 있는지 확인 |
 
-Goal, Next, Blocked는 직접 편집합니다. Now는 `claim`과 `done`으로만 바꿉니다.
+Goal, Next, Blocked, Open은 직접 편집합니다. Now는 `claim`과 `done`으로만 바꿉니다.
 
 ---
 

@@ -28,13 +28,13 @@ from contextlib import contextmanager, redirect_stdout
 import io
 from pathlib import Path
 
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 STATUS = "STATUS.md"
 STATE = ".where-were-we"
 DONE_PENDING = ".done-pending.json"
 DECIDE_PENDING = ".decide-pending.json"
 LINK_FILE = "CLAUDE.local.md"
-SECTIONS = ["Goal", "Now", "Next", "Blocked", "Decisions"]
+SECTIONS = ["Goal", "Now", "Next", "Blocked", "Open", "Decisions"]
 MAX_LINES = 50
 SHOWN_DECISIONS = 5
 LEGACY_EXCLUDE = ["# where-were-we (personal: never committed)", f"/{STATUS}", f"/{STATE}/", f"/{LINK_FILE}"]
@@ -53,7 +53,7 @@ DEC_RE = re.compile(r"^- D-(\d+)")
 TEMPLATE = "\n".join([  # "- " placeholders keep their trailing space, so editors cannot strip them
     "# Status", "_updated: {date}_", "",
     "## Goal", "- ", "", "## Now", "- [ ] ", "", "## Next", "- ", "",
-    "## Blocked", "- (none)", "", "## Decisions", "- (none yet)", ""])
+    "## Blocked", "- (none)", "", "## Open", "- (none)", "", "## Decisions", "- (none yet)", ""])
 
 LINK_START, LINK_END = "<!-- where-were-we:start -->", "<!-- where-were-we:end -->"
 LINK_BLOCK = f"""{LINK_START}

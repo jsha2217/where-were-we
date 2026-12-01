@@ -4,25 +4,26 @@
 
 **Your coding agent forgets everything when the session ends. where-were-we makes sure the next session doesn't start from zero.**
 
-![version](https://img.shields.io/badge/version-1.0.0-blue)
+![version](https://img.shields.io/badge/version-1.1.0-blue)
 ![python](https://img.shields.io/badge/python-3.9%2B-3776AB)
 ![dependencies](https://img.shields.io/badge/dependencies-none-brightgreen)
 ![Claude Code](https://img.shields.io/badge/Claude_Code-plugin-D97757)
 ![license](https://img.shields.io/badge/license-MIT-green)
 
-One short `STATUS.md` (50 lines max) that says where the work is *right now*: what's in progress, what you already ruled out, what's blocked and what you decided. Every new session reads it first.
+One short `STATUS.md` (50 lines max) that says where the work is *right now*: what's in progress, what you already ruled out, what's blocked, what's still open and what you decided. Every new session reads it first.
 
 ```
 You:    where were we?
 
-Agent:  Yesterday we were wiring up the Toss payment callback.
-        - The checkout window works; the approval callback returns 401.
-        - Secret-key encoding was already checked. It's not that.
+Agent:  Yesterday we were wiring up payments.
+        - The checkout page works; the payment-complete webhook returns 401.
+        - Signing-key encoding was already checked. It's not that.
         - The test key looked expired, and you were going to reissue it.
+        - Card autopay vs bank transfer for subscriptions was still undecided.
         Did you get the new key?
 ```
 
-The agent remembers nothing from yesterday. It read three lines in `STATUS.md`, so it doesn't redo yesterday's debugging, doesn't reopen settled decisions, and starts with what you were waiting on.
+The agent remembers nothing from yesterday. It read a few lines in `STATUS.md`, so it doesn't redo yesterday's debugging, doesn't reopen settled decisions, and starts with what you were waiting on.
 
 ---
 
@@ -84,6 +85,9 @@ _updated: 2026-11-04_
 ## Blocked
 - [user] Add a payment card to the Fly.io account
 
+## Open
+- Password login too? — OAuth alone may be enough; decide after user feedback
+
 ## Decisions
 - D-002: Postgres, not SQLite — concurrent writers
 - D-003: Server-side sessions, not JWT — need instant revoke
@@ -99,6 +103,7 @@ _updated: 2026-11-04_
 | **Now** | Work in progress, plus what was ruled out | `claim` / `done` |
 | **Next** | What comes after | hand, `claim` takes from it |
 | **Blocked** | What is waiting on someone: `[user]`, `[external]` or `[agent]` | hand |
+| **Open** | Questions still being weighed: the options and the current leaning | hand; `decide` and delete once settled |
 | **Decisions** | The five latest decisions | `decide` |
 
 ---
@@ -114,6 +119,7 @@ You don't run commands. You say what's happening, and the skill tells the agent 
 | "that's done" | `done` → moves the item to the log |
 | "let's go with Postgres, not SQLite" | `decide "Postgres, not SQLite — concurrent writers"` |
 | "actually, switch back to SQLite" | `decide "SQLite, not Postgres — single user; replaces D-002"` |
+| "still not sure which payment method to offer" | adds a line to Open |
 
 Mid-debugging, the agent adds what it ruled out to the Now line, so a crashed or closed session never costs you the same hour twice.
 
@@ -184,7 +190,7 @@ python3 skills/where-were-we/scripts/status.py <command>
 | `decide "Use X, not Y — because Z"` | Record a decision; `STATUS.md` shows the five latest |
 | `check` | Under 50 lines, every section present? |
 
-Edit Goal, Next and Blocked by hand. Change Now only through `claim` and `done`.
+Edit Goal, Next, Blocked and Open by hand. Change Now only through `claim` and `done`.
 
 ---
 
