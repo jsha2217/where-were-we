@@ -433,6 +433,20 @@ def cmd_decide(root, args):
     return recover_pending(root, "decide")
 
 
+def add_missing_open(root):
+    """A STATUS.md made before 1.1 has no Open section: add an empty one before Decisions."""
+    if any((root / STATE / f).exists() for f in (DONE_PENDING, DECIDE_PENDING)):
+        return  # recovery compares STATUS.md byte for byte; it runs first
+    text = (root / STATUS).read_text(encoding="utf-8")
+    lines = text.splitlines()
+    s = find_section(lines, "Decisions")
+    if find_section(lines, "Open") is not None or s is None:
+        return  # check reports a missing Decisions
+    lines = lines[:s[0]] + ["## Open", "- (none)", ""] + lines[s[0]:]
+    write(root / STATUS, "\n".join(lines) + ("\n" if text.endswith("\n") else ""))
+    print(f"added an empty '## Open' section to {STATUS} (new in 1.1).")
+
+
 def cmd_check(root, args):
     lines = (root / STATUS).read_text(encoding="utf-8").rstrip("\n").splitlines()
     problems = [f"missing section '## {s}'" for s in SECTIONS if find_section(lines, s) is None]
@@ -530,6 +544,8 @@ def main():
         print(f"where-were-we is not set up here (no {STATUS} and {STATE}/); run `status.py init` first.")
         return 1
     if args.cmd == "check":
+        with lock(root):
+            add_missing_open(root)
         return cmd_check(root, args)
     ensure_git_runtime_excludes(root)
     with lock(root):
@@ -540,6 +556,7 @@ def main():
                 recover_pending(root, command)
                 if args.cmd == command and same_request(data, command, args):
                     return 0  # A retry finishes only the pending operation.
+        add_missing_open(root)
         return {"claim": cmd_claim, "done": cmd_done, "decide": cmd_decide}[args.cmd](root, args)
 
 

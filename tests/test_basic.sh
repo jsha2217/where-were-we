@@ -46,6 +46,12 @@ python3 -c 'p="STATUS.md";s=open(p).read();open(p,"w").write(s+"".join("\n- x" f
 ok "4 over 50 lines fails" '! $PY check >/dev/null'
 sub STATUS.md "## Blocked" "## Stuck"
 ok "4 missing section fails, names it" '$PY check | grep -q "missing section .## Blocked"'
+mkdir $T/o && cd $T/o && $PY init --local >/dev/null
+python3 -c 'p="STATUS.md";s=open(p).read();open(p,"w").write(s.replace("## Open\n- (none)\n\n",""))'
+ok "4 a 1.0 file gets an empty Open before Decisions on check" '! grep -q "## Open" STATUS.md && $PY check | grep -q "added an empty" && [ "$(grep "^## " STATUS.md | tr "\n" " ")" = "## Goal ## Now ## Next ## Blocked ## Open ## Decisions " ] && $PY check | grep -q "^ok"'
+python3 -c 'p="STATUS.md";s=open(p).read();open(p,"w").write(s.replace("## Open\n- (none)\n\n",""))'
+ok "4 ... and on claim, once" '$PY claim z | grep -q "added an empty" && ! $PY claim w | grep -q "added" && [ $(grep -c "^## Open" STATUS.md) = 1 ]'
+cd $T/p
 ok "4 claim refuses without the section it needs" 'sub STATUS.md "## Next" "## Later" && ! $PY claim y >/dev/null 2>&1'
 
 # 5 subfolder, branches
